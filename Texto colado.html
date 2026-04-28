@@ -1,0 +1,1027 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  BarChart3, 
+  MessageCircle, 
+  Database, 
+  Smile, 
+  Frown, 
+  Meh, 
+  Thermometer,
+  PieChart as PieChartIcon,
+  Search,
+  Share2,
+  Radar,
+  Gift,
+  Ticket,
+  Target,
+  FileText,
+  AlertTriangle,
+  Layers,
+  Users,
+  Megaphone,
+  Info
+} from 'lucide-react';
+
+// --- BASE DE DADOS COMPLETA (~320 COMENTÁRIOS) ---
+const commentsData = [
+  // --- POST 1 — clube.ag (Instagram) ---
+  { source: "@clube.ag", text: "Nossa, comprar para TENTAR ganhar é uma super promoção heim... A qually fez muito melhor.", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Que fofoooo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "TENTAR 😭 fiquei triste com essa palavra 🫣 mas são lindos e já quero ganhar todos", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Era mais fácil e justo dar a pelúcia para quem comprar um valor específico de chá. Mesmo se o valor fosse 100 reais, seria mais justo que comprar pra TENTAR ganhar", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Esse com a faixinha na cabeça 🥹", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Não era mais fácil colocar um valor? Tipo 50 reais em produtos? São pelúcias lindas, mas tentar é complicado hein", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Vou tentar não rs", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "TENTAR ganhar a pelucia??? Poxa. Aí quebra ne?? Pelucias super fofas. Mas aí gasta um rim pra uma tentativa? Passo", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "\"Tentar ganhar\", obrigado por deixar claro na descrição da promoção.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Seria tão mais fácil poder comprar direto, tipo um combo ou ganhar uma a cada X reais em compras... Que mecânica horrível dessa promoção kkkk", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Estava amando, já colocando a data da promo na agenda… até ler TENTAR ganhar", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Acabei de participar da promoção da Helmmanns, onde era só cadastrar cupom dos produtos e resgatar o Funko. Deveria ser assim também, estipula o valor e resgatamos o bichinho. Ninguém quer tentar ganhar, queremos ganhar!!", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Olha @fernandoadaurilio", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@clube.ag", text: "Tenta ganhar? Vai ser sorteio? Rexona fez melhor com as lhamas da libertadores 🦙🦙🦙 conserta q ainda dá tempo @chasleao", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Tentar não né", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Haahahahhahahahahhahahahahahahha \"Para TENTAR ganhar\". O consumidor hj em dia é toda hora feito de trouxa. Ainda bem que sou do tempo que pegou a promoção dos bichinhos da Parmalat.", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Tentar???? Sacanagem.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "TENTAR e foda kkka antigamente todo mund ganhava", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Não aprenderam com a Parmalat né?! Palhaçada.", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Palhaçada, deveria ser selo, ou combo, eu tomo chá faz anos, comemoração deveria ser para ter um monte de pelúcia, igual da Parmalat na época", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Po... dificultando ao maximo rs", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Comprar e tentar ganhar??? Que sdds das promoções dos anos 90 que era só comprar, juntar a embalagem pagar um valor e trocar...", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Que mancada em @chasleao 🤔🤔🙄😠😠 Aprenda a fazer MKT com a @rexonabrasil que entregou lindas pelúcias de lhmas❤️❤️❤️ Parabéns 👏👏👏👏", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@clube.ag", text: "Como assim, a gente compra e concorre?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@clube.ag", text: "eu quero 😭 vou ter q comprar mil produtos pra ganhar", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Acabei de beber meu mate geladinho", sentiment: "Positivo", theme: "Produto/Uso" },
+  { source: "@clube.ag", text: "Resumindo, mais uma daquelas falácias quw ninguje ganha poha nenhuma, é só pra vender mais, nós Consumidores não somos idiotas! 🤡🤷👊", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "@1990willian", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@clube.ag", text: "Eu queroooo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Olha @geize.rocha.92 @sidluiz1", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@clube.ag", text: "😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Enquanto outras marcas de produtos mais rotineiros dão garantia de brinde na compra de certo valor em produtos ou uma quantidade específica, a Leão dando tentativa... Que tiro no pé, hein @chasleao?", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Já quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "👏👏👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Top, só acha quando a promoção acaba 😍 especialmente aqui onde moro que põem o estoque novo no final das promoções 😍🙌", sentiment: "Negativo", theme: "Disponibilidade" },
+  { source: "@clube.ag", text: "Eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Já quero o meu 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Ah, tentar? Nem de chá eu gosto kkkkkkkkk", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@clube.ag", text: "Eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@clube.ag", text: "Eu querooooo❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+
+  // --- POST 2 — meioemensagem (Instagram) ---
+  { source: "@meioemensagem", text: "Esse Momento Extraordinário é nosso! 🦁 São 125 anos de tradição e não poderia existir forma mais especial de comemorar. Aqui, cada compra se transforma em duas chances de ganhar...", sentiment: "Positivo", theme: "Resposta da Marca" },
+  { source: "@meioemensagem", text: "@leaoinfusoes facam vale troca... a gente vai amar... comprando os chás prontos, juntando tampinhas, lacres, caixas... pensem bem! Vai bombar muito! Quero meus leoezinhos 🦁", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "@leaoinfusoes Quero meu Leão carioca com mate na praia", sentiment: "Positivo", theme: "Campanha/Criativo" },
+  { source: "@meioemensagem", text: "@leaoinfusoes qual o site para cadastro?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@meioemensagem", text: "Sorteio???? Quero que seja na compra de X produtos leão mais Y reais leve um leãozuxo pra casa", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "Oi, Ana! Tenho uma boa notícia: não precisa comprar uma quantidade mínima nem pagar valor adicional 😊 Comprou qualquer produto Leão e encontrou o vale premiado? Ganha o seu leãozinho direto em sua casa!", sentiment: "Positivo", theme: "Resposta da Marca" },
+  { source: "@meioemensagem", text: "@leaoinfusoes obaaa", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Sorteio de pelúcia?? 😒", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "Por que não faz logo uma campanha igual da Parmalat? Ou mesmo blind box igual da Cacau Show? Consumidor quer acesso direto a esse tipo de brinde no varejo. Sorteio é carro!", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@meioemensagem", text: "@kmatulevicius concordo, antigamente era tudo mais prático. Agora, cadastrar, concorrer, cupom e blá blá bla", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "@kmatulevicius Alooo marketing e RH da @chasleao! Me contratem pra ações criativas e assertivas.", sentiment: "Negativo", theme: "Estratégia/Profissional" },
+  { source: "@meioemensagem", text: "Oi, Karina! A campanha foi pensada para trazer duas experiências diferentes: os leõezinhos no formato \"achou, ganhou\", ou seja, encontrou o vale premiado, leva na hora...", sentiment: "Neutro", theme: "Resposta da Marca" },
+  { source: "@meioemensagem", text: "Queroooooo meu leãozinho 🦁 @leaoinfusoes @luizfelipecsuz", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "que campanha linda ❤️❤️❤️❤️ parabéns @gizamuner", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Sorteio não!!!! Quero meu leaozinho de pelúcia", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "👏👏👏👏👏👏👏👏👏👏👏👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Já quero! Achando o card premiado nos produtos ganha na hora um leãozinho 🦁 e ainda vamos concorrer ao sorteio de viagens. Achei demais 👏👏👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Ja quero minha pelúcia e concorrer a uma viagem 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Ah! Poderia ser troca! Eu sou consumidora fiel e voraz da Leão 😢 faria a coleção num instante! Era a chance de ser os novos bichinhos \"parmalat\".", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@meioemensagem", text: "mds eu quero mto esse leaozinho 😭😭", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Quero todos 😍👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "quero uma Leãozinho dsse =)", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "o gaucho.......... @arturwaquil", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@meioemensagem", text: "Que fofo!!!!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "Sorteio Não! Comprando, participa de uma dinâmica e ganha o Leão! Essa sim é a Campanha correta @chasleao, visão e estratégia é tudo, tenham! 😉", sentiment: "Negativo", theme: "Estratégia/Profissional" },
+  { source: "@meioemensagem", text: "Sorteio de pelúcia? Estão perdendo oportunidade de engajar os clientes e ainda faturar. Tantas opções de dinâmica, vão direto na que mais frusta o público 🫠🫠🫠", sentiment: "Negativo", theme: "Estratégia/Profissional" },
+  { source: "@meioemensagem", text: "Palhaçada, deveria ser selo, ou combo, eu tomo chá faz anos, comemoração deveria ser para ter um monte de pelúcia, igual da Parmalat na época", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@meioemensagem", text: "Cada leãozinho mais estiloso que o outro. já quero o meu", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@meioemensagem", text: "O planejamento da campanha foi feito no chatgpt, versão gratuita 😂😂😂", sentiment: "Negativo", theme: "Estratégia/Profissional" },
+  { source: "@meioemensagem", text: "Essa maneira de sorteio ninguém acredita. TODOS deveriam ter como resgatar as pelúcias. Isso sim, seria um momento extraordinário.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "Parece aquela pelúcia que a Nestlé dava", sentiment: "Neutro", theme: "Comparação/Nostalgia" },
+  { source: "@meioemensagem", text: "Podiam fazer um modelo só para troca, povo complica as coisas, só quero meu leaozinho! 🦁", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@meioemensagem", text: "Erraram feio. Sorteio é furada. Perderam a oportunidade de fazer igual a Parmalat, em que todos conseguiam ter acesso aos bonecos de pelúcia.", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+
+  // --- POST 3 — portalpublicitario (Instagram) ---
+  { source: "@portalpublicitario", text: "Exceto para região norte 😂😂😂", sentiment: "Negativo", theme: "Disponibilidade" },
+  { source: "@portalpublicitario", text: "@ondetabarato.rr, como assim?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@portalpublicitario", text: "Aqui no Amazonas tb… \"ma rapaz\" carioca morando em Manaus toma mate Leão Gelado todos os dias!", sentiment: "Neutro", theme: "Produto/Uso" },
+  { source: "@portalpublicitario", text: "E nenhum tomando um Matte da praia!", sentiment: "Negativo", theme: "Campanha/Criativo" },
+  { source: "@portalpublicitario", text: "@nanomax_ amigo como assim? Tem um literalmente de óculos de sol e protetor na cara", sentiment: "Neutro", theme: "Campanha/Criativo" },
+  { source: "@portalpublicitario", text: "@suelemcristinasg Mas ele tá tomando um chimarrão.", sentiment: "Neutro", theme: "Campanha/Criativo" },
+  { source: "@portalpublicitario", text: "Ahhh 😍 Eu nem sou fã de pelúcia, mas quero! 🤏🏻", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "🥹🤏🏼", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "@shiferreira77 olha isso…", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@portalpublicitario", text: "Agora eu quero um leão com máscara de dormir 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "@marciana_talamini", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@portalpublicitario", text: "Isso aproxima muito o público, ainda mais com os que presenciaram as campanhas dos anos 80/90 e 2000", sentiment: "Positivo", theme: "Nostalgia" },
+  { source: "@portalpublicitario", text: "Eu queroooooo e eu consumo mesmo, vou amar.", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quem não vai querer ter um 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "O leaozinho do Proerd olhando isso 👀", sentiment: "Neutro", theme: "Comparação/Nostalgia" },
+  { source: "@portalpublicitario", text: "Para todas as regiões, né? Sou carioca e aqui na minha casa não falta mate gelado nenhum dia", sentiment: "Neutro", theme: "Disponibilidade" },
+  { source: "@portalpublicitario", text: "😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍 amei! Já quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero todos!❤️❤️❤️❤️❤️❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Queroooo. Meu consumo de Mate em casa é muiiito. 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Ownnnn eu quero @diegopetterle", sentiment: "Positivo", theme: "Marcação" },
+  { source: "@portalpublicitario", text: "Amo chá e quero TODOS!!!😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "@emporiovmarataizes querooo", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@portalpublicitario", text: "Tomou?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@portalpublicitario", text: "Genteeeeee 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Já quero 😂", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Gosto de Mate? Não. Quero todos? Sim", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero todos!!!!😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Ameii❤️❤️❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Chorei na parte \"cada cupom AUMENTA suas chances de ganhar\" já tava aqui querendo a coleção toda 😢😢", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@portalpublicitario", text: "Faltou com o copinho de plástico da praia carioca", sentiment: "Negativo", theme: "Campanha/Criativo" },
+  { source: "@portalpublicitario", text: "Querooooo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Pronto mais uma coisa que eu não precisava que passei precisar.", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Eu me livrei de um monte de pelúcias dos meus filhos, pq eles tem demais, não brincam, sujam muito. Mas agora eu quero os meus do Mate leão 🤡🤣", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Ameiiiii", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero tb..kkk", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Já quero @chasleao 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Fofuraaaa! Arrasaram!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero todos!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Ahhhhhhhnnnnn 😍😍😍😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Já quero! 😍🦁", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Gente...apaixonei 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Eu quero ❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Eu preciso de um leão para dormir abraçado. 🥹❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Palhaçada, deveria ser selo, ou combo, eu tomo chá faz anos, comemoração deveria ser para ter um monte de pelúcia, igual da Parmalat na época", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@portalpublicitario", text: "Leão de IA 🤡", sentiment: "Neutro", theme: "Campanha/Criativo" },
+  { source: "@portalpublicitario", text: "Eu amei 😍🤌", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "O tipo de campanha que eu gosto kkk", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero todos os leõezinhos 🥰😍🤩😘", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Amei❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero tooooooodossss!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Poxa, não queria como prêmio. Queria poder comprar 😢", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@portalpublicitario", text: "Visão 👏👏👏👏", sentiment: "Positivo", theme: "Estratégia/Profissional" },
+  { source: "@portalpublicitario", text: "Quero!!!!!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Amo nossa ❤️ agora depois d velha quero leãozinho sim tomo chá direto desde criança, com limão 🍋‍🟩", sentiment: "Positivo", theme: "Produto/Uso" },
+  { source: "@portalpublicitario", text: "👏👏👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "mds eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Quero todos!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍👏👏👏👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Que fofo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Já quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Fofos", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Eu quero todos 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍😍😍😍😍😍😍😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Revivendo a Parmalat 😍😍😍😍", sentiment: "Positivo", theme: "Comparação/Nostalgia" },
+  { source: "@portalpublicitario", text: "Poderia vender e não sortear… era muito melhor. Iam vender muito", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@portalpublicitario", text: "Eu gosto desses negócios colecionáveis 🤟🏽🥰", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Lembro tanto dos bichinhos da Parmalat 😍", sentiment: "Positivo", theme: "Comparação/Nostalgia" },
+  { source: "@portalpublicitario", text: "Ahhh eu quero todos 😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Genial ❤️", sentiment: "Positivo", theme: "Campanha/Criativo" },
+  { source: "@portalpublicitario", text: "Eu querooooo 🥹", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "QUERO 🥰", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "PQP quero todos", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Fofinhoooo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "Já quero um de cada 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@portalpublicitario", text: "😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+
+  // --- POST 4 — gkpb.oficial (Instagram) ---
+  { source: "@gkpb.oficial", text: "Esse Momento Extraordinário é nosso! 🦁 São 125 anos de tradição e não poderia existir forma mais especial de comemorar. Aqui, cada compra se transforma em duas chances de ganhar...", sentiment: "Positivo", theme: "Resposta da Marca" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes, fala sério!! Estão com pouco dinheiro pra fazer uma promoção decente??? Era melhor nem ter feito nada.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes 😢", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes Que promoção horrivel, nao facam sorteio !!!!!", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes kkkkkkk que campanha FAIL! Sorteio de bicho de pelúcia, FAÇA-ME O FAVOR!!!! Ridículo!", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes perderam de ganhar dinheiro, podiam fazer que nem a coca cola ou a Parmalat antigamente, junta tanta embalagem mais tanto em dinheiro e troca por uma pelúcia.", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes faz a gente comprar 10 chás pagar 10 reais e pegar o leão, sorteio, ninguém curte- que coisa antiga… tb 125 anos!", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes ainda dá tempo de mudar. Todo mundo prefere comprar e pagar uma parte para ter a pelúcia. Pense bem !!!", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Pena que é sorteio 😔", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@faxinaboa não entendi muito bem. No caso, a gente compra uma quantidade X e participa de algum sorteio pra ganhar em alguma unidade com promoção do evento? Ou são X unidades que vão ser sorteadas aleatoriamente?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "Eu que sou cliente lover da marca e ja trabalhei com a marca, quero todossss ❤️❤️❤️🔥", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Aaaah que amor 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Meu Deussssss 😍😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "🤩🤩🤩", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "@nandamenegolo corre aquiiiii 😍😍", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@gkpb.oficial", text: "@nat.r.alcantara a gente precisaaaaaa ❤️❤️❤️❤️❤️", sentiment: "Positivo", theme: "Marcação" },
+  { source: "@gkpb.oficial", text: "Que fofiiinhos 🥹😭", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Eu queroo😍😍 minha mãe é fissurada em matte, vai ser fácil ter kkk", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Como irá funcionar?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "@tati_hoshino Sorteio infelizmente", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Meu deus eu amo chazinho agora com leãozinho?!!! Eu quero muito!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Podiam vender né", sentiment: "Neutro", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "@beatrizgrant10 tbm acho. Podia ser como a qually. Compra alguns produtos e ganha o leão.", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Onde encontra", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "Sorteio? Já sei que não ganho. Só era sorteada quando tinha chamada oral na Escola 🫣😩", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Sorteio não! A marca pisou na bola, deveriam colocar selos nos produtos para nós juntarmos e depois somar alguma quantia em dinheiro para a gente poder trocar pela pelúcia.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Já tava indo comprar quilos de chá até ver que é sorteio 🥲", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "A que ponto chegamos?!? Antes os sorteios eram pra ganhar carros e agora são pra ganhar uma pelúcia kkkkkkk", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Em sorteio nunca ganhei nada", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "A vai ser sorteio que chato, achei que era tipo a Parmalat, me empolguei e depois a decepção 😢", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Sim! Me atentei depois que você falou. Sacanagem da marca.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Levei um susto achando que era parmalat kkkkkk", sentiment: "Neutro", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Sorteio não, quem gosta da marca quer adquirir...", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Era melhor uma edição juntando X produtos e trocar 😢. Sorteio é triste 😭", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Sorteio é fim da picada", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Uma marca que se sujeita a sortear pelúcias, é fim de carreira mesmo!!!!", sentiment: "Negativo", theme: "Estratégia/Profissional" },
+  { source: "@gkpb.oficial", text: "A marca vai fazer 125 anos e os caras tem a mendigaria de SORTEAR os brindes ao invés de oferecer para os consumidores! Gasta menos, né?? Hahahahahaha. A Coca-Cola as vezes me surpreende...", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Leão, faça igual outras marcas a Johnson's por exemplo você compra os produtos um valor de R$50,00 e já agrega a pelúcia da marca.. esse negócio de sorteio tá bem fora de moda já!", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Pq não fizeram, comprar um valor X ganha uma pelúcia... vários iriam comprar... agora sorteio... por favor né", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Uma pena ser sorteio. Ja não quero mais. Decepção...", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Compramos todo mês! 😍 Já estamos aguardando para cadastrar nossas notas fiscais... ❤️", sentiment: "Positivo", theme: "Produto/Uso" },
+  { source: "@gkpb.oficial", text: "Pra que? Pra entrar num \"sorteio\" e provavelmente ter trabalho e não ganhar nada? To fora.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Querooooo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "😍😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "@leaoinfusoes ainda dá tempo de lançar uma resposta do tipo \"vocês pediram e a gente atendeu: não será mais sorteio, a cada x em compras mais tantos reais você troca por uma pelúcia\". De nada ☺️", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Aaahhhh eu quero 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Há empresas que não aprenderam com os sucessos do passado", sentiment: "Negativo", theme: "Estratégia/Profissional" },
+  { source: "@gkpb.oficial", text: "Achei q seria tipo a Johnson q vc compra um valor e ganha 😢", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Como faz pra ganhar essas pelúcias é só comprar chá leão?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "A erva de chimarrão leão é muito boa uso somente ela depois que lançaram não troco, compro sempre 3 a 4 pacotes de 1 kg com medo de não ter quando faltar kkkkk e quando tem 1 eu compra mais", sentiment: "Positivo", theme: "Produto/Uso" },
+  { source: "@gkpb.oficial", text: "Uma marca tão famosa, porque não em quantidades pra ganhar um pelúcia.", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Eu queria, mas pow sorteio?? Tá complicado heim....", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Palhaçada, deveria ser selo, ou combo, eu tomo chá faz anos, comemoração deveria ser para ter um monte de pelúcia, igual da Parmalat na época", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Tinha quer ser igual a da Parmalat 3 milhões de embalagens e ganha o urso", sentiment: "Neutro", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Lindos 😍 Adoro mate leão", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Já quero! Como conseguir?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "Não gostei 👎🏽 tão assistindo muito filme \"fábrica de chocolate 🍫\" 🎟️ *Bilhete premiado…", sentiment: "Negativo", theme: "Campanha/Criativo" },
+  { source: "@gkpb.oficial", text: "Eu sou fã da mate leão e ia amar ter um desse ❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Eu quero!🥰", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Pena que não fizeram com a @creationbrindes.", sentiment: "Neutro", theme: "Outros" },
+  { source: "@gkpb.oficial", text: "Vai ser como pra conseguir 😍", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "Isso me deprime, lembra o Imposto de Renda.", sentiment: "Negativo", theme: "Outros" },
+  { source: "@gkpb.oficial", text: "Que lindos 😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Já quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Como assim não vai ter em são Paulo 😮😮😮😮😮😢😢", sentiment: "Negativo", theme: "Disponibilidade" },
+  { source: "@gkpb.oficial", text: "Esses leões vão estar a venda em quais locais???", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "Eu querooo 😍 Amei", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "❤️❤️❤️❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "putz sorteio? tô fora!", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Estamos finalmente voltando pra era dos \"brindes\"?", sentiment: "Neutro", theme: "Nostalgia" },
+  { source: "@gkpb.oficial", text: "❤️ que fofo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "💛", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Quero. 😍❤️👏👏👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Quero como adquirir?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "Antigamente era mais gostoso resgatar. Quem tem mais de 4.0 lembra a gente juntava lacres de lata e tampinha se trocava ❤️", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "Sorteio... 😔😔😔", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Sorteio? Aff fecha esse quiosque", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Lindos. Pena que nao sao nossos", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Deveria ser plástico, igual os do McDonald's 😢", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "😢😢😢😢😢", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Own! Qme lembra os ursinhos da Parmalat!", sentiment: "Positivo", theme: "Comparação/Nostalgia" },
+  { source: "@gkpb.oficial", text: "@gracekellyolivio", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@gkpb.oficial", text: "Quero todas😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "😮😮😮😮😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "QUERO!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "AIIII EU QUEROOO ❤️❤️❤️❤️ E eu mereço, porque consumo DEMAIS a marca", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Já quero 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Eu não tenho mais dinheiro gente 😂😂😂 que lindo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "quero @arim_", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@gkpb.oficial", text: "Ahhhhhhhhhh😍😍😍😍😍 voukerer", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Eu queroooo!!!😍🥰🫶🏼🔝👏", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Quero todos 😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Onde encontra", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "@gkpb.oficial", text: "@marniemietz", sentiment: "Neutro", theme: "Marcação" },
+  { source: "@gkpb.oficial", text: "😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Que lindos!!!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Aii q fofuras", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Que coisa linda 😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Já quero 😍😍😍😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Socorro, ja quero 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Serio 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Já quero ❤️", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "@gkpb.oficial", text: "Que vacilo, sorteio é a maior furada! 😢", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Pisou na bola quem fez essa promoção horrorosa, não é sorteio isso não m", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "@gkpb.oficial", text: "Nossa... que comemoração mais fuleira.....", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+
+  // --- POST 5 — GKPB / Geek Publicitário (Facebook) ---
+  { source: "Facebook GKPB", text: "Adorei! Afinal, as crianças colecionadoras das pelúcias Parmalat agora adoram um chá!", sentiment: "Positivo", theme: "Comparação/Nostalgia" },
+  { source: "Facebook GKPB", text: "Imagina quantas caixinhas de chá vamos ter que comprar pra um leão, imagina para ter todos", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "Facebook GKPB", text: "@Jadson Raphael Camilo do taaaanto que eu tomo, eu merecia ter um de cada modelo, só acho", sentiment: "Positivo", theme: "Produto/Uso" },
+  { source: "Facebook GKPB", text: "Que lindosss! Já quero essas fofuras, rsss! Aqui em casa não falta Chás Leão! Parabénsss pelos 125 anos!!!!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Aqui em casa tem 2 viciados em mate leão... mas os bichinhos vai para meus gatinhos kkkkk", sentiment: "Positivo", theme: "Produto/Uso" },
+  { source: "Facebook GKPB", text: "Que gracinha", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Já quero haha", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "@Miriane Zaninelli o Miguel vai querer", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "Eu quero e mereço rsssss Sou uma grande consumidora de chá mate Leão!!!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Eu já quero oooooo", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Queroooo o meu", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Meu Deus quero todos que raiva kkk", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "@Sissa Waisberg @Danielle Waisberg olha issooooo querooooo", sentiment: "Positivo", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "Eu quero!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Ja quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Que lindoooosss já quero amo os chá Leão", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Amei.... eu quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "@Joice Maria Ritelli já queremos?", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "Ja quero o do tererê", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Que lindosss, como será a promoção?", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "Facebook GKPB", text: "Já quero todos", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Ooooown são lindos... Quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Já quero são lindos", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Não vi a cidade de sp. Vai ter em sampa tbm?", sentiment: "Neutro", theme: "Disponibilidade" },
+  { source: "Facebook GKPB", text: "Já quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Eu quero!!!", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Quero tudinho, mereço", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Como faço pra comprar", sentiment: "Neutro", theme: "Dúvida" },
+  { source: "Facebook GKPB", text: "Eu a ho que nao vou conseguir uma... vira um vale brinde em embalgens para trocar pela pelúcia, com a minha sorte nao bou achar nenhum", sentiment: "Negativo", theme: "Mecânica da Promoção" },
+  { source: "Facebook GKPB", text: "Só espero que não faça o mesmo fiasco da qualy, q vc não acha em lugar nenhum o pote", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "Facebook GKPB", text: "@Maria Aparecida Dos Santos Gil @Carolina Lourenço Gil", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Natalia Silva @Marco Aurélio", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Cibelli Lorena Siqueira", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Amanda Tanaka Kubo", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Diana Pavez", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Suelen Cristina Baldisarelli", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Jeziel Cardoso @Dila Cardoso", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Vitória Oliveira", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Luana Monteiro ...", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Alice Cristine Paiva Barreto", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Claudemir Gomes", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Sandra Martins", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Marcella Buentes", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Gisele Corrêa", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Noeli Vilas Boas", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Soraia Raquel Hardt @Simone Martins", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "@Priscila Batista", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "Poderia ser compre, cadastre e ganhe assim como foi na promoção da Rexona com as pelúcias Lhamas", sentiment: "Negativo", theme: "Comparação/Nostalgia" },
+  { source: "Facebook GKPB", text: "@José Fernando Lobato", sentiment: "Neutro", theme: "Marcação" },
+  { source: "Facebook GKPB", text: "Adorei. Eu quero.", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Lindo demais parabéns", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Já quero", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "Facebook GKPB", text: "Nossa um mais lindo que outro.....", sentiment: "Positivo", theme: "Desejo/Elogio" },
+
+  // --- POST 6 — GKPB (LinkedIn) ---
+  { source: "LinkedIn GKPB", text: "Que alegria fazer parte desse momento com a marca e poder construir essa estratégia e campanha! Orgulho da Leão Infusões e fri.to!", sentiment: "Positivo", theme: "Estratégia/Profissional" },
+  { source: "LinkedIn GKPB", text: "@Catarine Birk Antunes Parabéns aos envolvidos!!!! Muito orgulho de fazer parte desse momento histórico!!", sentiment: "Positivo", theme: "Estratégia/Profissional" },
+  { source: "LinkedIn GKPB", text: "O link p instagram não ta funcionando", sentiment: "Negativo", theme: "Outros" },
+  { source: "LinkedIn GKPB", text: "Lindos, quero todos 🦁", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "LinkedIn GKPB", text: "É disso que o Brasil gosta", sentiment: "Positivo", theme: "Campanha/Criativo" },
+  { source: "LinkedIn GKPB", text: "Lindos!!! Tem percebido esse movimento no mercado de colecionáveis? Algumas outras marcas tbm estou fazendo.", sentiment: "Positivo", theme: "Estratégia/Profissional" },
+  { source: "LinkedIn GKPB", text: "Fofo demais! Adorei! Obs aleatória: sempre achei o nome Matte Leão pouco ecológico. 🙈", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "LinkedIn GKPB", text: "Ameiiiiiiiiiiiiiiiiiii, quero todos!!! 😍", sentiment: "Positivo", theme: "Desejo/Elogio" },
+
+  // --- POST 7 — Meio & Mensagem (LinkedIn) ---
+  { source: "LinkedIn M&M", text: "125 anos não é para qualquer um. 👏 A campanha da Leão é uma aula de como equilibrar os pilares: branding, experiência e conversão. O que mais chama a atenção é a estratégia de usar as pelúcias para tangibilizar o imaterial. Eles não estão vendendo apenas chá; estão mapeando ocasiões de consumo (alegria, energia, relaxamento) e criando uma conexão emocional através de colecionáveis. Não é só comunicar; é gerar valor de verdade ao transformar um hábito cotidiano em uma experiência premiada e regionalizada. Ansiosa para ver os desdobramentos dessa integração nacional! 🦁🍵", sentiment: "Positivo", theme: "Estratégia/Profissional" },
+  { source: "LinkedIn M&M", text: "Adorei! 🥰", sentiment: "Positivo", theme: "Desejo/Elogio" },
+  { source: "LinkedIn M&M", text: "Interessante como a campanha foge da lógica tradicional de grandes prêmios em dinheiro e aposta em algo mais simbólico e escalável, né? Li que as pelúcias parecem reforçar momentos de consumo e atributos emocionais ligados ao chá, criando uma conexão que vai além da mecânica promocional. Em vez de premiar poucos com algo grandioso, a marca parece optar por distribuir mais experiências de pertencimento e memória, o que conversa bastante com construção de marca no varejo.", sentiment: "Positivo", theme: "Estratégia/Profissional" },
+  { source: "LinkedIn M&M", text: "Adorei! Parmalat feelings 🌟", sentiment: "Positivo", theme: "Comparação/Nostalgia" }
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('resumo');
+  const [filterSentimento, setFilterSentimento] = useState('Todos');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0, content: '' });
+
+  const handleMouseMove = (e, content) => {
+    setTooltip({ visible: true, x: e.clientX, y: e.clientY, content });
+  };
+  const handleMouseLeave = () => {
+    setTooltip({ ...tooltip, visible: false });
+  };
+
+  const normalizeSource = (rawSource) => {
+    const src = rawSource.toLowerCase();
+    if (src.includes('gkpb')) return 'GKPB';
+    if (src.includes('meioemensagem') || src.includes('m&m')) return 'Meio & Mensagem';
+    if (src.includes('clube.ag')) return 'Clube.ag';
+    if (src.includes('portalpublicitario')) return 'Portal Publicitário';
+    return rawSource;
+  };
+
+  // --- COMPUTAÇÕES E ESTATÍSTICAS ---
+  const stats = useMemo(() => {
+    let total = commentsData.length;
+    let pos = 0, neg = 0, neu = 0;
+    
+    const posThemesCount = {};
+    const negThemesCount = {};
+    let mecanicaTotal = 0, mecanicaNeg = 0, mecanicaPos = 0, mecanicaNeu = 0;
+    let brindeTotal = 0, brindePos = 0, brindeNeg = 0, brindeNeu = 0;
+
+    const themeSentiment = {};
+    const sourceSentiment = {};
+    const wordCounts = {};
+    const stopWords = new Set(['que','de','e','a','o','eu','não','nao','para','com','um','uma','mais','da','do','na','no','é','já','ja','mas','se','os','as','em','pra','tem','por','como','vai','ser','ou','só','so','esse','essa','isso','aqui','meu','minha','muito','nem','quem','aos','ao','das','dos','nas','nos','pelo','pela','qual','era','ter','fazer','pq','q','rs','kkk','kkkkkkk','kkkkkkkkk','mds','são']);
+
+    commentsData.forEach(c => {
+      if (c.sentiment === "Positivo") { pos++; posThemesCount[c.theme] = (posThemesCount[c.theme] || 0) + 1; }
+      else if (c.sentiment === "Negativo") { neg++; negThemesCount[c.theme] = (negThemesCount[c.theme] || 0) + 1; }
+      else neu++;
+
+      const groupedSource = normalizeSource(c.source);
+      if (!themeSentiment[c.theme]) themeSentiment[c.theme] = { pos: 0, neg: 0, neu: 0, total: 0 };
+      if (c.sentiment === "Positivo") themeSentiment[c.theme].pos++;
+      else if (c.sentiment === "Negativo") themeSentiment[c.theme].neg++;
+      else themeSentiment[c.theme].neu++;
+      themeSentiment[c.theme].total++;
+
+      if (!sourceSentiment[groupedSource]) sourceSentiment[groupedSource] = { pos: 0, neg: 0, neu: 0, total: 0 };
+      if (c.sentiment === "Positivo") sourceSentiment[groupedSource].pos++;
+      else if (c.sentiment === "Negativo") sourceSentiment[groupedSource].neg++;
+      else sourceSentiment[groupedSource].neu++;
+      sourceSentiment[groupedSource].total++;
+
+      if (c.theme.includes("Mecânica") || c.theme.includes("Disponibilidade") || c.text.toLowerCase().includes("sorteio") || c.text.toLowerCase().includes("comprar")) {
+        mecanicaTotal++;
+        if (c.sentiment === "Negativo") mecanicaNeg++;
+        else if (c.sentiment === "Positivo") mecanicaPos++;
+        else mecanicaNeu++;
+      }
+      if (c.theme.includes("Desejo") || c.theme.includes("Criativo") || c.text.toLowerCase().includes("pelúcia") || c.text.toLowerCase().includes("fofo")) {
+        brindeTotal++;
+        if (c.sentiment === "Positivo") brindePos++;
+        else if (c.sentiment === "Negativo") brindeNeg++;
+        else brindeNeu++;
+      }
+
+      const words = c.text.toLowerCase().replace(/[^a-záàâãéèêíïóôõöúçñ]+/g, ' ').split(/\s+/);
+      words.forEach(w => { if (w.length > 2 && !stopWords.has(w)) wordCounts[w] = (wordCounts[w] || 0) + 1; });
+    });
+
+    const sentimentScore = total > 0 ? Math.round(((pos * 100) + (neu * 50) + (neg * 0)) / total) : 0;
+    
+    const radar = {
+      desejo: Math.min(100, Math.round((brindePos / (brindeTotal || 1)) * 100)), 
+      risco: Math.min(100, Math.round((mecanicaNeg / (mecanicaTotal || 1)) * 100)), 
+      percepcao: 85, 
+      clareza: Math.max(0, 100 - Math.round((neu / total) * 100 * 2.5) - 15) 
+    };
+
+    const sortedPosThemes = Object.entries(posThemesCount).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const sortedNegThemes = Object.entries(negThemesCount).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const sortedThemeSentiment = Object.entries(themeSentiment).sort((a, b) => b[1].total - a[1].total).slice(0, 5);
+    const sortedSourceSentiment = Object.entries(sourceSentiment).sort((a, b) => b[1].total - a[1].total);
+
+    const colorsPalette = ["text-gray-800", "text-gray-600", "text-gray-500", "text-orange-600"];
+    const wordCloudData = Object.entries(wordCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 40) 
+      .map(([text, count], index) => {
+        let color = colorsPalette[index % colorsPalette.length];
+        if (["sorteio", "tentar", "horrivel", "fiasco", "furada", "decepção", "sacanagem"].includes(text)) color = "text-red-500";
+        else if (["quero", "lindo", "lindos", "fofo", "amei", "amo", "fofura", "amor"].includes(text)) color = "text-green-500";
+        else if (["parmalat", "qually", "coca", "rexona", "mcdonald"].includes(text)) color = "text-orange-500";
+        return { text: text.toUpperCase(), weight: count, color };
+      });
+
+    return { 
+      total, pos, neg, neu, sentimentScore, sortedThemeSentiment, sortedSourceSentiment, wordCloudData, 
+      radar, sortedPosThemes, sortedNegThemes,
+      topics: { mecanicaTotal, mecanicaNeg, mecanicaPos, mecanicaNeu, brindeTotal, brindePos, brindeNeg, brindeNeu }
+    };
+  }, []);
+
+  const filteredComments = useMemo(() => {
+    let result = commentsData;
+    if (filterSentimento !== 'Todos') result = result.filter(c => c.sentiment === filterSentimento);
+    if (searchQuery.trim() !== '') {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(c => c.text.toLowerCase().includes(query) || c.theme.toLowerCase().includes(query) || normalizeSource(c.source).toLowerCase().includes(query));
+    }
+    return result;
+  }, [filterSentimento, searchQuery]);
+
+  // --- COMPONENTES VISUAIS E ALINHADOS ---
+
+  // Bloco Adicional - Resumo Executivo (REVISADO E MAIS DINÂMICO)
+  const StrategicSummaryBlock = () => (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
+      <div className="bg-gray-900 px-6 py-4 flex items-center gap-3">
+        <FileText className="text-orange-500" size={24} />
+        <h2 className="text-lg font-black text-white uppercase tracking-wider">Resumo Executivo</h2>
+      </div>
+      
+      <div className="p-6 space-y-10 text-gray-800">
+        
+        {/* Seção 1: Resumo e Síntese */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div>
+            <h3 className="text-sm font-black uppercase text-orange-600 mb-3 border-b-2 border-gray-100 pb-2">Visão Geral</h3>
+            <ul className="text-sm space-y-2 list-disc pl-5 text-gray-700">
+              <li><b>Alto interesse</b> e desejo pelas pelúcias.</li>
+              <li>As críticas foram <b>direcionadas à mecânica promocional</b>.</li>
+              <li>O cenário resulta de dois fatores combinados: <b>ruído na imprensa</b> e <b>fricção na percepção de acesso</b>.</li>
+            </ul>
+          </div>
+          <div className="flex flex-col justify-center">
+            <div className="p-4 bg-gray-50 border-l-4 border-orange-500 rounded-r-lg shadow-sm">
+              <h4 className="text-xs font-black uppercase text-gray-800 mb-2">Síntese do Caso</h4>
+              <p className="text-sm font-black text-orange-600 italic">“O produto deu certo. A mecânica gerou atrito.”</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Seção 2: O Ruído e a Gestão */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div>
+            <h3 className="text-sm font-black uppercase text-orange-600 mb-3 border-b-2 border-gray-100 pb-2 flex items-center gap-2"><Megaphone size={16}/> Origem do Ruído</h3>
+            <p className="text-xs mb-2 text-gray-600">Falhas iniciais em portais de terceiros geraram uma percepção desalinhada:</p>
+            <ul className="text-xs space-y-2 list-disc pl-5 mb-2 text-gray-700">
+              <li><b>Meio & Mensagem:</b> Divulgou a dinâmica incorretamente como sorteio. Correção tardia.</li>
+              <li><b>GKPB:</b> Misturou informações de releases distintos, ampliando a inconsistência.</li>
+            </ul>
+            <p className="text-xs text-red-600 font-bold border-t border-gray-100 pt-2">↳ Efeito: Foco inicial em "sorteio" evoluiu para frustração com "baixa probabilidade de ganho".</p>
+          </div>
+          
+          <div>
+            <h3 className="text-sm font-black uppercase text-orange-600 mb-3 border-b-2 border-gray-100 pb-2 flex items-center gap-2"><ShieldCheckIcon size={16}/> Resposta Institucional</h3>
+            <p className="text-xs mb-2 text-gray-600">A marca atuou com moderação objetiva via comentários oficiais, sem reações excessivas. Objetivos alcançados:</p>
+            <ul className="text-[11px] space-y-1.5 list-disc pl-5 text-gray-700 font-medium">
+              <li>Garantir presença institucional sem inflamar o debate.</li>
+              <li>Corrigir a informação de forma pública e rastreável.</li>
+              <li>Evitar sobreposição de narrativas ou tom defensivo.</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Seção 3: Audiência e Leitura Estratégica */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div>
+            <h3 className="text-sm font-black uppercase text-orange-600 mb-3 border-b-2 border-gray-100 pb-2 flex items-center gap-2"><Users size={16}/> Perfil da Audiência</h3>
+            <p className="text-xs mb-2 text-gray-600">A repercussão concentrou-se em portais B2B, atingindo <b>profissionais de marketing</b> (público enviesado):</p>
+            <ul className="text-xs space-y-1.5 list-disc pl-5 text-gray-700">
+              <li>Alto senso crítico sobre mecânicas promocionais.</li>
+              <li>Análise comparativa severa com cases históricos (Parmalat).</li>
+              <li>Baixíssima tolerância a ambiguidades ou fricção de leitura.</li>
+            </ul>
+          </div>
+          
+          <div>
+            <h3 className="text-sm font-black uppercase text-orange-600 mb-3 border-b-2 border-gray-100 pb-2 flex items-center gap-2"><Target size={16}/> Leitura Estratégica</h3>
+            <ul className="text-xs space-y-3 flex flex-col gap-1 mt-2">
+              <li className="flex gap-2 items-start"><Smile size={16} className="text-green-600 shrink-0"/> Não há rejeição à campanha ou crise de marca.</li>
+              <li className="flex gap-2 items-start"><AlertTriangle size={16} className="text-orange-500 shrink-0"/> Há <b>frustração de acesso</b> (gap entre o desejo de ter e a clareza de como conseguir).</li>
+              <li className="flex gap-2 items-start"><Info size={16} className="text-blue-500 shrink-0"/> O volume de reclamações <b>valida o interesse pelo prêmio</b>.</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Seção 4: Cenários em Avaliação */}
+        <div>
+          <h3 className="text-sm font-black uppercase text-orange-600 mb-4 border-b-2 border-gray-100 pb-2">Cenários em Avaliação</h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+              <h4 className="font-bold text-gray-900 mb-2">1. Ajuste de Narrativa <span className="text-gray-500 font-normal text-xs">(Curto Prazo)</span></h4>
+              <p className="text-xs mb-2 text-gray-600">Aumentar a tangibilidade e simplificar o discurso:</p>
+              <ul className="text-xs space-y-1 list-disc pl-5 font-bold text-gray-700 mb-2">
+                <li>Privilegiar: <i>“Achou, ganhou”</i> e <i>“Vale premiado”</i>.</li>
+                <li>Eliminar: <i>“Tentar ganhar”</i> e <i>“Sorteio”</i>.</li>
+              </ul>
+            </div>
+            
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+              <h4 className="font-bold text-gray-900 mb-2">2. Evolução da Mecânica</h4>
+              <p className="text-xs mb-2 text-gray-600">Distribuição faseada para evitar ruptura de prêmio físico:</p>
+              <ul className="text-xs space-y-1 list-disc pl-5 text-gray-700">
+                <li><b>Fase 1:</b> Lote inicial de 10 mil unidades.</li>
+                <li><b>Fase 2:</b> Inserção de 40 mil unidades no segundo mês (via aditivo).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+              <h4 className="font-bold text-gray-900 mb-2">3. Ampliação de Clareza</h4>
+              <p className="text-xs mb-2 text-gray-600">Reduzir a sensação de aleatoriedade focando em serviço:</p>
+              <ul className="text-xs space-y-1 list-disc pl-5 text-gray-700">
+                <li>Comunicação clara de PDVs (onde e como achar).</li>
+                <li>Narrativa organizada por fases de distribuição.</li>
+              </ul>
+            </div>
+            
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+              <h4 className="font-bold text-gray-900 mb-2">4. Conteúdo Paralelo</h4>
+              <p className="text-xs mb-2 text-gray-600">Ativar frentes orgânicas para diluir o peso das regras:</p>
+              <ul className="text-xs space-y-1 list-disc pl-5 text-gray-700">
+                <li><i>Unboxing</i> ou "flagras" das pelúcias.</li>
+                <li>Foco no desejo para minimizar o atrito operacional.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Seção Final */}
+        <div className="bg-gray-900 p-6 rounded-xl text-white shadow-md">
+          <h3 className="text-sm font-black uppercase text-orange-500 mb-2 flex items-center gap-2"><Target size={16} /> Considerações Finais</h3>
+          <p className="text-sm leading-relaxed text-gray-200">
+            O público <b>quer participar</b> (daí a tração orgânica). O foco agora é <b>clarificar as regras e reduzir a fricção percebida</b>, resguardando a mecânica aprovada para não impactar negativamente a conversão.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  );
+
+  // Um simples ícone de Shield para o bloco de Gestão de Ruído
+  const ShieldCheckIcon = ({ size }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+  );
+
+  const ThermometerChart = ({ score }) => {
+    let statusText = "Misto / Neutro"; let color = "text-orange-500";
+    if (score >= 65) { statusText = "Positivo"; color = "text-green-500"; }
+    else if (score <= 40) { statusText = "Negativo"; color = "text-red-500"; }
+
+    return (
+      <div className="flex flex-col p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full" onMouseMove={(e) => handleMouseMove(e, `<b>Score Geral: ${score}%</b><br/>Termómetro de aprovação`)} onMouseLeave={handleMouseLeave}>
+        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-6 flex items-center gap-2"><Thermometer size={16} className="text-orange-500" /> Termómetro Global</h3>
+        <div className="flex-1 flex flex-col justify-center w-full">
+          <div className="relative w-full h-6 bg-gray-100 rounded-full overflow-hidden mb-2">
+            <div className="absolute top-0 left-0 h-full w-full bg-gradient-to-r from-red-500 via-orange-400 to-green-500 opacity-80"></div>
+            <div className="absolute top-0 h-full w-2 bg-gray-900 rounded-full shadow-md border-2 border-white transition-all duration-1000" style={{ left: `calc(${score}% - 4px)` }}></div>
+          </div>
+          <div className="flex justify-between w-full text-xs text-gray-400 mt-1 font-bold"><span>Crítico (0)</span><span>Neutro (50)</span><span>Excelente (100)</span></div>
+          <div className="mt-6 text-center">
+            <div className="text-4xl font-black text-gray-900">{score}<span className="text-xl text-gray-400 ml-1">%</span></div>
+            <div className={`text-sm font-bold ${color} mt-1 uppercase tracking-wide`}>{statusText}</div>
+          </div>
+        </div>
+        <p className="mt-6 text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+          Mede o saldo geral da campanha, ponderando o volume de interações positivas contra as negativas.
+        </p>
+      </div>
+    );
+  };
+
+  const DonutChart = ({ pos, neg, neu, total }) => {
+    const radius = 60; const circumference = 2 * Math.PI * radius;
+    const posPct = total > 0 ? pos / total : 0; const negPct = total > 0 ? neg / total : 0; const neuPct = total > 0 ? neu / total : 0;
+
+    const posDash = posPct * circumference;
+    const negDash = negPct * circumference;
+    const neuDash = neuPct * circumference;
+
+    const posOffset = 0;
+    const neuOffset = -posDash;
+    const negOffset = -(posDash + neuDash);
+
+    return (
+      <div className="flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-6 flex items-center gap-2 w-full justify-start"><PieChartIcon size={16} className="text-orange-500" /> Proporção Global</h3>
+        <div className="flex-1 flex flex-col items-center justify-center w-full">
+          <div className="relative w-40 h-40">
+            <svg className="w-full h-full transform -rotate-90" viewBox="0 0 140 140">
+               <circle className="transition-all duration-300 hover:stroke-[20px] cursor-pointer" cx="70" cy="70" r={radius} fill="transparent" stroke="#22c55e" strokeWidth="16" strokeDasharray={`${posDash} ${circumference}`} strokeDashoffset={posOffset} onMouseMove={(e) => handleMouseMove(e, `Positivos: <b>${pos} comentários</b><br/><span style="color:#22c55e">(${Math.round(posPct*100)}%)</span>`)} onMouseLeave={handleMouseLeave}/>
+               <circle className="transition-all duration-300 hover:stroke-[20px] cursor-pointer" cx="70" cy="70" r={radius} fill="transparent" stroke="#f97316" strokeWidth="16" strokeDasharray={`${neuDash} ${circumference}`} strokeDashoffset={neuOffset} onMouseMove={(e) => handleMouseMove(e, `Neutros: <b>${neu} comentários</b><br/><span style="color:#f97316">(${Math.round(neuPct*100)}%)</span>`)} onMouseLeave={handleMouseLeave}/>
+               <circle className="transition-all duration-300 hover:stroke-[20px] cursor-pointer" cx="70" cy="70" r={radius} fill="transparent" stroke="#ef4444" strokeWidth="16" strokeDasharray={`${negDash} ${circumference}`} strokeDashoffset={negOffset} onMouseMove={(e) => handleMouseMove(e, `Negativos: <b>${neg} comentários</b><br/><span style="color:#ef4444">(${Math.round(negPct*100)}%)</span>`)} onMouseLeave={handleMouseLeave}/>
+            </svg>
+            <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center pointer-events-none"><span className="text-2xl font-black text-gray-900">{total}</span><span className="text-xs text-gray-400 font-medium">Total</span></div>
+          </div>
+          <div className="flex justify-center gap-5 mt-6 w-full flex-wrap">
+            <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-green-500 shadow-sm"></div><span className="text-xs font-bold text-gray-700">{Math.round(posPct*100)}% Pos</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-red-500 shadow-sm"></div><span className="text-xs font-bold text-gray-700">{Math.round(negPct*100)}% Neg</span></div>
+            <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-full bg-orange-500 shadow-sm"></div><span className="text-xs font-bold text-gray-700">{Math.round(neuPct*100)}% Neu</span></div>
+          </div>
+        </div>
+        <p className="mt-6 text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+          Ilustra a divisão percentual e absoluta dos comentários classificados nas três polaridades de sentimento.
+        </p>
+      </div>
+    );
+  };
+
+  const StackedSentimentBar = ({ title, icon: Icon, data, description }) => (
+    <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+      <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-6 flex items-center gap-2"><Icon size={16} className="text-orange-500" /> {title}</h3>
+      <div className="space-y-5 flex-1 flex flex-col justify-center">
+        {data.map(([label, counts], i) => {
+          const posPct = counts.total > 0 ? (counts.pos / counts.total) * 100 : 0;
+          const neuPct = counts.total > 0 ? (counts.neu / counts.total) * 100 : 0;
+          const negPct = counts.total > 0 ? (counts.neg / counts.total) * 100 : 0;
+          return (
+            <div key={i} className="flex flex-col gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
+              <div className="flex justify-between text-sm font-medium text-gray-700">
+                <span className="truncate max-w-[70%] font-bold">{label}</span>
+                <span className="text-gray-600 text-[11px] font-bold bg-gray-100 px-2 py-0.5 rounded-md" onMouseMove={(e) => handleMouseMove(e, `Total: ${counts.total} comentários`)} onMouseLeave={handleMouseLeave}>{counts.total} comentários</span>
+              </div>
+              <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden flex shadow-inner">
+                {posPct > 0 && <div className="h-full bg-green-500 hover:brightness-110" style={{ width: `${posPct}%` }} onMouseMove={(e) => handleMouseMove(e, `<b>Positivo:</b> ${counts.pos} comentários<br/><span style="color:#22c55e">(${posPct.toFixed(1)}%)</span>`)} onMouseLeave={handleMouseLeave}></div>}
+                {neuPct > 0 && <div className="h-full bg-orange-400 hover:brightness-110" style={{ width: `${neuPct}%` }} onMouseMove={(e) => handleMouseMove(e, `<b>Neutro:</b> ${counts.neu} comentários<br/><span style="color:#f97316">(${neuPct.toFixed(1)}%)</span>`)} onMouseLeave={handleMouseLeave}></div>}
+                {negPct > 0 && <div className="h-full bg-red-500 hover:brightness-110" style={{ width: `${negPct}%` }} onMouseMove={(e) => handleMouseMove(e, `<b>Negativo:</b> ${counts.neg} comentários<br/><span style="color:#ef4444">(${negPct.toFixed(1)}%)</span>`)} onMouseLeave={handleMouseLeave}></div>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-6 text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+        {description}
+      </p>
+    </div>
+  );
+
+  const WordCloud = ({ words }) => {
+    const maxWeight = Math.max(...words.map(w => w.weight), 1);
+    return (
+      <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-6 flex items-center gap-2"><MessageCircle size={16} className="text-orange-500" /> Nuvem de Palavras</h3>
+        <div className="flex-1 flex flex-wrap justify-center items-center gap-x-5 gap-y-3 p-2 min-h-[150px]">
+          {words.map((w, i) => {
+            const fontSize = (w.weight / maxWeight) * 36 + 12; 
+            return (
+              <span 
+                key={i} className={`${w.color} font-black opacity-80 hover:opacity-100 transition-all cursor-pointer hover:scale-110 drop-shadow-sm text-center`} style={{ fontSize: `${fontSize}px`, lineHeight: 1 }}
+                onMouseMove={(e) => handleMouseMove(e, `A palavra <b>"${w.text}"</b><br/>foi mencionada ${w.weight} vezes`)} onMouseLeave={handleMouseLeave}
+              >
+                {w.text}
+              </span>
+            );
+          })}
+        </div>
+        <p className="mt-6 text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+          Termometria visual dos termos mais citados espontaneamente. O tamanho reflete a frequência absoluta de uso no corpus de texto.
+        </p>
+      </div>
+    );
+  };
+
+  // --- COMPONENTES DA NOVA ABA (ANÁLISE FOCADA) ---
+  
+  const RadarSpiderChart = ({ scores }) => {
+    const svgSize = 300; 
+    const center = svgSize / 2; 
+    const maxRadius = 100;
+    
+    const pDesejo = { x: center, y: center - (scores.desejo / 100) * maxRadius };
+    const pPercepcao = { x: center + (scores.percepcao / 100) * maxRadius, y: center };
+    const pRisco = { x: center, y: center + (scores.risco / 100) * maxRadius };
+    const pClareza = { x: center - (scores.clareza / 100) * maxRadius, y: center };
+
+    return (
+      <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col items-center">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-6 flex items-center gap-2 w-full justify-start"><Radar size={16} className="text-orange-500" /> Eixos de Diagnóstico</h3>
+        <div className="w-full flex-1 flex items-center justify-center min-h-[260px]">
+          <svg viewBox="0 0 300 300" className="w-full max-w-[260px] h-auto overflow-visible drop-shadow-sm">
+            {[25, 50, 75, 100].map(r => (
+              <polygon key={r} points={`${center},${center-r} ${center+r},${center} ${center},${center+r} ${center-r},${center}`} fill="none" stroke="#f3f4f6" strokeWidth="2" />
+            ))}
+            <line x1={center} y1={center-maxRadius} x2={center} y2={center+maxRadius} stroke="#e5e7eb" strokeWidth="2" />
+            <line x1={center-maxRadius} y1={center} x2={center+maxRadius} y2={center} stroke="#e5e7eb" strokeWidth="2" />
+            
+            <polygon 
+              points={`${pDesejo.x},${pDesejo.y} ${pPercepcao.x},${pPercepcao.y} ${pRisco.x},${pRisco.y} ${pClareza.x},${pClareza.y}`} 
+              fill="rgba(249, 115, 22, 0.25)" stroke="#f97316" strokeWidth="2.5" className="transition-all duration-500"
+            />
+            <circle cx={pDesejo.x} cy={pDesejo.y} r="6" fill="#22c55e" stroke="#fff" strokeWidth="2" className="cursor-pointer hover:r-[8px] transition-all" onMouseMove={(e) => handleMouseMove(e, `<b>Desejo: ${scores.desejo}%</b><br/>Muito alto. Produto validado.`)} onMouseLeave={handleMouseLeave} />
+            <circle cx={pPercepcao.x} cy={pPercepcao.y} r="6" fill="#f97316" stroke="#fff" strokeWidth="2" className="cursor-pointer hover:r-[8px] transition-all" onMouseMove={(e) => handleMouseMove(e, `<b>Percepção: ${scores.percepcao}%</b><br/>Boa memória de marca/nostalgia.`)} onMouseLeave={handleMouseLeave} />
+            <circle cx={pRisco.x} cy={pRisco.y} r="6" fill="#ef4444" stroke="#fff" strokeWidth="2" className="cursor-pointer hover:r-[8px] transition-all" onMouseMove={(e) => handleMouseMove(e, `<b>Risco: ${scores.risco}%</b><br/>Alto atrito na mecânica de sorteio.`)} onMouseLeave={handleMouseLeave} />
+            <circle cx={pClareza.x} cy={pClareza.y} r="6" fill="#f97316" stroke="#fff" strokeWidth="2" className="cursor-pointer hover:r-[8px] transition-all" onMouseMove={(e) => handleMouseMove(e, `<b>Clareza: ${scores.clareza}%</b><br/>Dúvidas sobre o funcionamento/regras.`)} onMouseLeave={handleMouseLeave} />
+
+            <text x={center} y={center - maxRadius - 15} textAnchor="middle" fontSize="13" fontWeight="900" fill="#16a34a" className="pointer-events-none">Desejo ({scores.desejo})</text>
+            <text x={center} y={center + maxRadius + 25} textAnchor="middle" fontSize="13" fontWeight="900" fill="#ef4444" className="pointer-events-none">Risco ({scores.risco})</text>
+            <text x={center + maxRadius + 12} y={center + 5} textAnchor="start" fontSize="13" fontWeight="900" fill="#ea580c" className="pointer-events-none">Percepção</text>
+            <text x={center - maxRadius - 12} y={center + 5} textAnchor="end" fontSize="13" fontWeight="900" fill="#ea580c" className="pointer-events-none">Clareza</text>
+          </svg>
+        </div>
+        <p className="mt-6 text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+          O Radar cruza o volume de validação da pelúcia (Desejo) com o atrito gerado pela mecânica promocional (Risco e Clareza), e associa a força nostálgica inerente à marca (Percepção).
+        </p>
+      </div>
+    );
+  };
+
+  const SinglePolarityBarChart = ({ title, icon: Icon, data, colorClass, bgClass, description }) => {
+    const maxVal = data.length > 0 ? Math.max(...data.map(t => t[1])) : 1;
+    return (
+      <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+        <h3 className={`text-sm font-semibold uppercase tracking-wider mb-6 flex items-center gap-2 ${colorClass}`}><Icon size={16} /> {title}</h3>
+        <div className="space-y-4 flex-1 flex flex-col justify-center">
+          {data.map(([theme, count], i) => (
+            <div key={i} className="flex flex-col gap-1.5 cursor-pointer group" onMouseMove={(e) => handleMouseMove(e, `<b>${theme}</b><br/>${count} comentários classificados nesta vertente`)} onMouseLeave={handleMouseLeave}>
+              <div className="flex justify-between text-sm font-bold text-gray-700 group-hover:text-black transition-colors">
+                <span className="truncate">{theme}</span><span className={`${colorClass} bg-gray-50 px-2 py-0.5 rounded-md text-[11px]`}>{count} comentários</span>
+              </div>
+              <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden shadow-inner">
+                <div className={`h-full rounded-full ${bgClass} transition-all duration-500`} style={{ width: `${(count / maxVal) * 100}%` }}></div>
+              </div>
+            </div>
+          ))}
+          {data.length === 0 && <p className="text-xs text-gray-400 italic text-center w-full">Sem dados suficientes.</p>}
+        </div>
+        <p className="mt-6 text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+          {description}
+        </p>
+      </div>
+    );
+  };
+
+  const TopicDeepDiveCard = ({ title, icon: Icon, dataObj, isPositiveLeaning, description }) => {
+    const { total, pos, neg, neu } = dataObj;
+    const posPct = total > 0 ? (pos / total) * 100 : 0;
+    const negPct = total > 0 ? (neg / total) * 100 : 0;
+    
+    return (
+      <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2"><Icon size={16} className={isPositiveLeaning ? "text-green-500" : "text-red-500"} /> Foco: {title}</h3>
+          <p className="text-4xl font-black text-gray-900 mb-1">{total} <span className="text-sm font-bold text-gray-400 tracking-normal uppercase ml-1">Comentários</span></p>
+        </div>
+        <div className="my-6 flex-1 flex flex-col justify-center">
+          <div className="flex justify-between text-[11px] font-black uppercase tracking-wide text-gray-700 mb-2">
+            <span className="text-green-600">{Math.round(posPct)}% Positivo</span>
+            <span className="text-red-500">{Math.round(negPct)}% Negativo</span>
+          </div>
+          <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden flex shadow-inner cursor-pointer" onMouseMove={(e) => handleMouseMove(e, `Positivos: ${pos}<br/>Neutros: ${neu}<br/>Negativos: ${neg}`)} onMouseLeave={handleMouseLeave}>
+            {pos > 0 && <div className="h-full bg-green-500 hover:brightness-110" style={{ width: `${posPct}%` }}></div>}
+            {neu > 0 && <div className="h-full bg-orange-400 hover:brightness-110" style={{ width: `${(neu/total)*100}%` }}></div>}
+            {neg > 0 && <div className="h-full bg-red-500 hover:brightness-110" style={{ width: `${negPct}%` }}></div>}
+          </div>
+        </div>
+        <div className={`p-4 rounded-xl text-xs font-medium leading-relaxed border ${isPositiveLeaning ? 'bg-green-50/50 border-green-100 text-green-900' : 'bg-red-50/50 border-red-100 text-red-900'}`}>
+          {isPositiveLeaning 
+            ? <span><b>Atração Absoluta:</b> O design das pelúcias é o motor principal do engajamento orgânico. A intenção de posse ("eu quero") é unânime.</span>
+            : <span><b>Atrito Crítico:</b> Altíssima rejeição à mecânica de sorte/tentativa. Público pede regras claras de formato "compre e ganhe" imediato.</span>}
+        </div>
+        <p className="mt-auto text-[11px] text-gray-500 border-t border-gray-100 pt-3 text-center leading-relaxed">
+          {description}
+        </p>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800 pb-12">
+      
+      {/* Tooltip Dinâmico Global */}
+      {tooltip.visible && (
+        <div className="fixed z-50 bg-gray-900 text-white text-[11px] font-medium px-3 py-2.5 rounded-lg shadow-xl pointer-events-none transform -translate-x-1/2 -translate-y-full transition-opacity duration-75 leading-tight text-center" style={{ top: tooltip.y - 15, left: tooltip.x }} dangerouslySetInnerHTML={{ __html: tooltip.content }} />
+      )}
+
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div>
+            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Leão 125 Anos</h1>
+            <p className="text-sm text-gray-500 font-bold uppercase tracking-wider mt-0.5">Social Listening Imprensa - Pré Lançamento</p>
+          </div>
+          
+          <div className="flex bg-gray-100 p-1.5 rounded-lg border border-gray-200 overflow-x-auto shadow-inner">
+            <button onClick={() => setActiveTab('resumo')} className={`px-5 py-2 text-xs font-bold uppercase tracking-wide rounded-md transition-all whitespace-nowrap ${activeTab === 'resumo' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>Resumo Executivo</button>
+            <button onClick={() => setActiveTab('dashboard')} className={`px-5 py-2 text-xs font-bold uppercase tracking-wide rounded-md transition-all whitespace-nowrap ${activeTab === 'dashboard' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>Visão Geral</button>
+            <button onClick={() => setActiveTab('deepdive')} className={`px-5 py-2 text-xs font-bold uppercase tracking-wide rounded-md transition-all whitespace-nowrap ${activeTab === 'deepdive' ? 'bg-white shadow-sm text-orange-600' : 'text-gray-500 hover:text-gray-900'}`}>Análises Focadas</button>
+            <button onClick={() => setActiveTab('dados')} className={`px-5 py-2 text-xs font-bold uppercase tracking-wide rounded-md transition-all whitespace-nowrap ${activeTab === 'dados' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>Base de Dados</button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 mt-8">
+        
+        {/* ABA 0: RESUMO EXECUTIVO */}
+        {activeTab === 'resumo' && (
+          <div className="animate-in fade-in duration-500">
+            <StrategicSummaryBlock />
+          </div>
+        )}
+
+        {/* ABA 1: DASHBOARD */}
+        {activeTab === 'dashboard' && (
+          <div className="space-y-6 animate-in fade-in duration-500">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col cursor-default">
+                <span className="text-gray-500 text-xs font-bold mb-1 uppercase tracking-widest">Total Mapeado</span>
+                <span className="text-4xl font-black text-gray-900">{stats.total}</span>
+              </div>
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col cursor-default border-b-4 border-b-green-500">
+                <span className="text-green-600 text-xs font-bold mb-1 uppercase tracking-widest flex items-center gap-1.5"><Smile size={14}/> Positivos</span>
+                <span className="text-4xl font-black text-gray-900">{stats.pos}</span>
+                <span className="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-wide">Design e Desejo</span>
+              </div>
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col cursor-default border-b-4 border-b-red-500">
+                <span className="text-red-500 text-xs font-bold mb-1 uppercase tracking-widest flex items-center gap-1.5"><Frown size={14}/> Negativos</span>
+                <span className="text-4xl font-black text-gray-900">{stats.neg}</span>
+                <span className="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-wide">Mecânica da Promoção</span>
+              </div>
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col cursor-default border-b-4 border-b-orange-400">
+                <span className="text-orange-500 text-xs font-bold mb-1 uppercase tracking-widest flex items-center gap-1.5"><Meh size={14}/> Neutros</span>
+                <span className="text-4xl font-black text-gray-900">{stats.neu}</span>
+                <span className="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-wide">Dúvidas ou sem juízo</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              <ThermometerChart score={stats.sentimentScore} />
+              <DonutChart pos={stats.pos} neg={stats.neg} neu={stats.neu} total={stats.total} />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              <StackedSentimentBar 
+                title="Sentimento por Tema Abordado" 
+                icon={BarChart3} 
+                data={stats.sortedThemeSentiment} 
+                description="Detalhamento de quais assuntos geraram mais debate (volume) e o sentimento predominante associado a cada classificação."
+              />
+              <StackedSentimentBar 
+                title="Sentimento por Portal (Consolidado)" 
+                icon={Share2} 
+                data={stats.sortedSourceSentiment} 
+                description="Mapeamento da origem das conversas orgânicas e como o público de cada veículo ou rede reagiu inicialmente à campanha."
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6">
+              <WordCloud words={stats.wordCloudData} />
+            </div>
+          </div>
+        )}
+
+        {/* ABA 2: DEEP DIVE (ANÁLISES FOCADAS) */}
+        {activeTab === 'deepdive' && (
+          <div className="space-y-6 animate-in fade-in duration-500">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+              <div className="col-span-1">
+                <RadarSpiderChart scores={stats.radar} />
+              </div>
+              
+              <div className="col-span-1 lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
+                <TopicDeepDiveCard 
+                  title="O Brinde (A Pelúcia)" 
+                  icon={Gift} 
+                  dataObj={{ total: stats.topics.brindeTotal, pos: stats.topics.brindePos, neg: stats.topics.brindeNeg, neu: stats.topics.brindeNeu }} 
+                  isPositiveLeaning={true} 
+                  description="Isola a base de comentários que citam diretamente atributos do produto físico para analisar a eficiência de atração do brinde."
+                />
+                <TopicDeepDiveCard 
+                  title="Mecânica da Promoção" 
+                  icon={Ticket} 
+                  dataObj={{ total: stats.topics.mecanicaTotal, pos: stats.topics.mecanicaPos, neg: stats.topics.mecanicaNeg, neu: stats.topics.mecanicaNeu }} 
+                  isPositiveLeaning={false} 
+                  description="Isola e extrai métricas estritas dos comentários que mencionam regras, compras, acessibilidade, sorteios e a lógica promocional."
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 items-stretch">
+              <SinglePolarityBarChart 
+                title="Top Assuntos Positivos" 
+                icon={Smile} 
+                data={stats.sortedPosThemes} 
+                colorClass="text-green-600" 
+                bgClass="bg-green-500" 
+                description="Ranking absoluto dos macro-temas que mais contribuíram de forma tangível para a aprovação e alavancagem favorável na campanha."
+              />
+              <SinglePolarityBarChart 
+                title="Top Assuntos Negativos" 
+                icon={Frown} 
+                data={stats.sortedNegThemes} 
+                colorClass="text-red-500" 
+                bgClass="bg-red-500" 
+                description="Ranking absoluto dos temas responsáveis pela maior fatia de fricção, orientando intervenções estratégicas imediatas de contenção."
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ABA 3: BASE DE DADOS */}
+        {activeTab === 'dados' && (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col h-[75vh] animate-in fade-in duration-500">
+            <div className="p-5 border-b border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50/80 rounded-t-xl">
+              <h2 className="text-lg font-black text-gray-900 flex items-center gap-2 whitespace-nowrap"><Database size={20} className="text-orange-500" /> Banco de Menções ({filteredComments.length})</h2>
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+                <div className="relative w-full sm:w-64">
+                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"><Search size={16} className="text-gray-400" /></div>
+                  <input type="text" className="bg-white border border-gray-300 text-gray-900 text-sm font-medium rounded-lg focus:ring-orange-500 focus:border-orange-500 block w-full pl-10 p-2.5 outline-none transition-all shadow-sm" placeholder="Buscar palavra ou portal..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}/>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <select className="bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-lg focus:ring-orange-500 focus:border-orange-500 block w-full p-2.5 outline-none cursor-pointer shadow-sm" value={filterSentimento} onChange={(e) => setFilterSentimento(e.target.value)}>
+                    <option value="Todos">Todos os Sentimentos</option>
+                    <option value="Positivo">Apenas Positivos</option>
+                    <option value="Negativo">Apenas Negativos</option>
+                    <option value="Neutro">Apenas Neutros</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div className="overflow-y-auto flex-1 p-0">
+              <table className="w-full text-sm text-left text-gray-500">
+                <thead className="text-xs text-gray-500 uppercase bg-gray-100 sticky top-0 shadow-sm z-10 font-bold tracking-wider">
+                  <tr>
+                    <th scope="col" className="px-6 py-4 w-1/5">Portal</th>
+                    <th scope="col" className="px-6 py-4 w-2/5">Comentário</th>
+                    <th scope="col" className="px-6 py-4 w-1/5">Sentimento</th>
+                    <th scope="col" className="px-6 py-4 w-1/5">Tema Principal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {filteredComments.map((item, idx) => (
+                    <tr key={idx} className="bg-white hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-4 font-bold text-gray-900 whitespace-nowrap"><span className="bg-gray-100 text-gray-700 border border-gray-200 text-xs px-2.5 py-1 rounded-md">{normalizeSource(item.source)}</span></td>
+                      <td className="px-6 py-4 text-gray-700 font-medium">"{item.text}"</td>
+                      <td className="px-6 py-4">
+                        <span className={`flex items-center gap-1.5 font-bold ${item.sentiment === 'Positivo' ? 'text-green-600' : item.sentiment === 'Negativo' ? 'text-red-500' : 'text-orange-500'}`}>
+                          {item.sentiment === 'Positivo' && <Smile size={16}/>}{item.sentiment === 'Negativo' && <Frown size={16}/>}{item.sentiment === 'Neutro' && <Meh size={16}/>}{item.sentiment}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-gray-500 font-medium">{item.theme}</td>
+                    </tr>
+                  ))}
+                  {filteredComments.length === 0 && (<tr><td colSpan="4" className="px-6 py-12 text-center text-gray-500 font-medium">Nenhum comentário encontrado.</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
